@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教育大模型应用演示</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.0/dist/echarts.min.js"></script>
+    <script>
+        // 确保ECharts加载完成
+        window.addEventListener('load', function() {
+            console.log('ECharts库状态:', typeof echarts !== 'undefined' ? '已加载' : '未加载');
+        });
+    </script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .container-fluid {
+            background: transparent;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-top: 20px;
+        }
+        .navbar {
+            background: linear-gradient(45deg, #667eea, #764ba2) !important;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+        }
+        .card-header {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 12px 12px 0 0 !important;
+            font-weight: bold;
+        }
+        .knowledge-card {
+            border: 1px solid #e0e6ed;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        .knowledge-card:hover {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+        .mastery-level {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .mastery-完全掌握 { 
+            background: linear-gradient(45deg, #52c41a, #73d13d);
+            box-shadow: 0 2px 8px rgba(82, 196, 26, 0.3);
+        }
+        .mastery-基本掌握 { 
+            background: linear-gradient(45deg, #1890ff, #40a9ff);
+            box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
+        }
+        .mastery-部分掌握 { 
+            background: linear-gradient(45deg, #faad14, #ffc53d);
+            color: #000;
+            box-shadow: 0 2px 8px rgba(250, 173, 20, 0.3);
+        }
+        .mastery-未掌握 { 
+            background: linear-gradient(45deg, #ff4d4f, #ff7875);
+            box-shadow: 0 2px 8px rgba(255, 77, 79, 0.3);
+        }
+        .recommendation-item {
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 15px 0;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 0 10px 10px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        .recommendation-item:hover {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transform: translateX(5px);
+        }
+        .btn {
+            border-radius: 25px;
+            padding: 10px 25px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid #e0e6ed;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .badge {
+            border-radius: 15px;
+            padding: 8px 15px;
+            font-size: 12px;
+            font-weight: bold;
+            margin: 3px;
+        }
+        #masteryChart {
+            height: 500px;
+            width: 100%;
+            border-radius: 10px;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+                    <div class="container-fluid">
+                        <a class="navbar-brand" href="#">教育大模型应用演示</a>
+                        <span class="navbar-text">基于7B模型的个性化题目推荐系统</span>
+                    </div>
+                </nav>
+            </div>
+        </div>
+
+        <div class="container mt-4">
+            <!-- 数据输入区域 -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>1. 数据输入</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <button class="btn btn-primary" onclick="loadSampleData()">加载示例数据</button>
+                                    <button class="btn btn-secondary" onclick="clearData()">清空数据</button>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>题目ID:</label>
+                                        <input type="text" id="problemId" class="form-control" value="P001">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group mt-3">
+                                <label>题目描述:</label>
+                                <textarea id="problemDescription" class="form-control" rows="3" placeholder="请输入题目描述..."></textarea>
+                            </div>
+                            <div class="form-group mt-3">
+                                <label>作答代码:</label>
+                                <textarea id="submissionCode" class="form-control" rows="8" placeholder="请输入学生作答代码..."></textarea>
+                            </div>
+                            <div class="form-group mt-3">
+                                <label>判题结果:</label>
+                                <select id="submissionResult" class="form-control">
+                                    <option value="Accepted">Accepted</option>
+                                    <option value="Wrong Answer">Wrong Answer</option>
+                                    <option value="Time Limit Exceeded">Time Limit Exceeded</option>
+                                    <option value="Runtime Error">Runtime Error</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-success mt-3" onclick="submitProblem()">提交并预测知识点</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 知识点预测结果 -->
+            <div class="row mb-4" id="predictionResults" style="display: none;">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>2. 作答层知识点预测结果</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="knowledgePredictions"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 学生画像 -->
+            <div class="row mb-4" id="studentProfile" style="display: none;">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>3. 学生知识点掌握画像</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="masteryChart" style="width: 100%; height: 400px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 推荐结果 -->
+            <div class="row mb-4" id="recommendations" style="display: none;">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>4. 个性化题目推荐</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="btn-group mb-3" role="group">
+                                <button type="button" class="btn btn-outline-primary active" onclick="getRecommendations('review')">闯关模式-复习</button>
+                                <button type="button" class="btn btn-outline-primary" onclick="getRecommendations('learning')">闯关模式-学习</button>
+                            <button type="button" class="btn btn-outline-info" onclick="analyzeCodeQuality()">代码质量分析</button>
+                            <button type="button" class="btn btn-outline-success" onclick="generateLearningSuggestions()">学习建议</button>
+                            <button type="button" class="btn btn-outline-warning" onclick="generateLearningPath()">学习路径</button>
+                            <button type="button" class="btn btn-outline-danger" onclick="assessProblemDifficulty()">题目难度评估</button>
+                            <button type="button" class="btn btn-outline-dark" onclick="runAllAIFeatures()">一键测试所有功能</button>
+                            </div>
+                            <div id="recommendationResults"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 知识图谱 -->
+            <div class="row mb-4" id="knowledgeGraphSection" style="display: none;">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5>5. 知识图谱</h5>
+                            <div>
+                                <button class="btn btn-outline-primary btn-sm" onclick="renderKnowledgeGraph()">生成知识图谱</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="knowledgeGraph" style="width: 100%; height: 520px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 删除 导出演示材料 功能区块 -->
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentProblemData = null;
+        let currentStudentProfile = null;
+
+        // 加载示例数据
+        async function loadSampleData() {
+            try {
+                const response = await fetch('/api/load_sample_data');
+                const data = await response.json();
+                
+                document.getElementById('problemId').value = data.problem_id;
+                document.getElementById('problemDescription').value = data.description;
+                
+                // 显示第一个作答
+                if (data.submissions.length > 0) {
+                    const firstSubmission = data.submissions[0];
+                    document.getElementById('submissionCode').value = firstSubmission.code;
+                    document.getElementById('submissionResult').value = firstSubmission.result;
+                }
+                
+                // 自动提交
+                await submitProblem();
+            } catch (error) {
+                alert('加载示例数据失败: ' + error.message);
+            }
+        }
+
+        // 清空数据
+        function clearData() {
+            document.getElementById('problemId').value = '';
+            document.getElementById('problemDescription').value = '';
+            document.getElementById('submissionCode').value = '';
+            document.getElementById('submissionResult').value = 'Accepted';
+            
+            document.getElementById('predictionResults').style.display = 'none';
+            document.getElementById('studentProfile').style.display = 'none';
+            document.getElementById('recommendations').style.display = 'none';
+        }
+
+        // 提交题目并预测知识点
+        async function submitProblem() {
+            try {
+                const problemData = {
+                    problem_id: document.getElementById('problemId').value,
+                    title: document.getElementById('problemDescription').value.substring(0, 50) + '...',
+                    description: document.getElementById('problemDescription').value,
+                    submissions: [{
+                        user: 'current_user',
+                        code: document.getElementById('submissionCode').value,
+                        result: document.getElementById('submissionResult').value
+                    }]
+                };
+
+                const response = await fetch('/api/upload_problem', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(problemData)
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    currentProblemData = result.problem_data;
+                    currentStudentProfile = result.student_profile;
+                    
+                    displayPredictionResults(result.problem_data);
+                    displayStudentProfile(result.student_profile);
+                    displayRecommendations();
+                } else {
+                    alert('预测失败: ' + result.error);
+                }
+            } catch (error) {
+                alert('提交失败: ' + error.message);
+            }
+        }
+
+        // 显示预测结果
+        function displayPredictionResults(problemData) {
+            const container = document.getElementById('knowledgePredictions');
+            container.innerHTML = '';
+            
+            // 显示题目标签
+            const problemTags = document.createElement('div');
+            problemTags.innerHTML = `
+                <h6>题目标签 (Top-3):</h6>
+                <div class="d-flex flex-wrap">
+                    ${problemData.predicted_knowledge_points.map(kp => 
+                        `<span class="badge bg-primary me-2 mb-2">${kp}</span>`
+                    ).join('')}
+                </div>
+            `;
+            container.appendChild(problemTags);
+            
+            // 显示作答预测
+            const submissionPredictions = document.createElement('div');
+            submissionPredictions.innerHTML = `
+                <h6 class="mt-3">作答预测:</h6>
+                ${problemData.knowledge_predictions.map((kps, index) => `
+                    <div class="knowledge-card">
+                        <strong>作答 ${index + 1}:</strong>
+                        <div class="d-flex flex-wrap mt-2">
+                            ${kps.map(kp => `<span class="badge bg-secondary me-1">${kp}</span>`).join('')}
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+            container.appendChild(submissionPredictions);
+            
+            document.getElementById('predictionResults').style.display = 'block';
+        }
+
+        // 显示学生画像
+        function displayStudentProfile(profileData) {
+            console.log('开始显示学生画像:', profileData);
+            
+            // 检查ECharts是否可用
+            if (typeof echarts === 'undefined') {
+                console.error('ECharts库未加载');
+                return;
+            }
+            
+            const chartElement = document.getElementById('masteryChart');
+            if (!chartElement) {
+                console.error('图表容器未找到');
+                return;
+            }
+            
+            const chart = echarts.init(chartElement);
+            
+            // 按掌握度排序
+            const sortedData = profileData.sort((a, b) => b.score - a.score);
+            
+            const categories = sortedData.map(item => item.knowledge_point);
+            const scores = sortedData.map(item => item.score);
+            const levels = sortedData.map(item => item.level);
+            
+            // 根据掌握度等级设置颜色
+            const colors = scores.map(score => {
+                if (score >= 8.0) return '#52c41a'; // 完全掌握 - 绿色
+                else if (score >= 5.0) return '#1890ff'; // 基本掌握 - 蓝色
+                else if (score >= 2.5) return '#faad14'; // 部分掌握 - 黄色
+                else return '#ff4d4f'; // 未掌握 - 红色
+            });
+            
+            const option = {
+                title: {
+                    text: '学生知识点掌握度分析',
+                    left: 'center',
+                    textStyle: {
+                        fontSize: 18,
+                        fontWeight: 'bold',
+                        color: '#333'
+                    }
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'shadow'
+                    },
+                    formatter: function(params) {
+                        const data = params[0];
+                        const index = data.dataIndex;
+                        return `
+                            <div style="padding: 10px;">
+                                <strong>${data.name}</strong><br/>
+                                掌握度: ${data.value} 分<br/>
+                                等级: ${levels[index]}<br/>
+                                排名: ${index + 1}
+                            </div>
+                        `;
+                    }
+                },
+                grid: {
+                    left: '15%',
+                    right: '5%',
+                    bottom: '5%',
+                    top: '15%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'value',
+                    name: '掌握度分数',
+                    nameTextStyle: {
+                        color: '#666'
+                    },
+                    axisLabel: {
+                        color: '#666'
+                    },
+                    axisLine: {
+                        lineStyle: {
+                            color: '#ddd'
+                        }
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: '#f0f0f0'
+                        }
+                    }
+                },
+                yAxis: {
+                    type: 'category',
+                    data: categories,
+                    axisLabel: {
+                        fontSize: 12,
+                        color: '#666',
+                        interval: 0,
+                        width: 120,
+                        overflow: 'truncate'
+                    },
+                    axisLine: {
+                        lineStyle: {
+                            color: '#ddd'
+                        }
+                    },
+                    axisTick: {
+                        alignWithLabel: true
+                    }
+                },
+                series: [{
+                    name: '掌握度',
+                    type: 'bar',
+                    data: scores.map((score, index) => ({
+                        value: score,
+                        itemStyle: {
+                            color: colors[index],
+                            borderRadius: [0, 6, 6, 0]
+                        }
+                    })),
+                    barWidth: '60%',
+                    barGap: '10%',
+                    label: {
+                        show: true,
+                        position: 'right',
+                        formatter: '{c}',
+                        fontSize: 10,
+                        color: '#333',
+                        fontWeight: 'bold'
+                    },
+                    emphasis: {
+                        itemStyle: {
+                            shadowBlur: 10,
+                            shadowColor: 'rgba(0, 0, 0, 0.3)'
+                        }
+                    }
+                }]
+            };
+            
+            console.log('设置图表选项:', option);
+            
+            try {
+            chart.setOption(option);
+                console.log('图表选项设置成功');
+                
+                // 确保图表正确渲染
+                setTimeout(() => {
+                    chart.resize();
+                    console.log('图表渲染完成');
+                }, 100);
+            } catch (error) {
+                console.error('图表渲染失败:', error);
+                // 如果图表渲染失败，显示简单的文本列表
+                showFallbackProfile(sortedData);
+            }
+            
+            document.getElementById('studentProfile').style.display = 'block';
+        }
+
+        // 备用显示函数（当图表渲染失败时使用）
+        function showFallbackProfile(sortedData) {
+            const chartElement = document.getElementById('masteryChart');
+            chartElement.innerHTML = `
+                <div style="padding: 20px;">
+                    <h6>知识点掌握度列表：</h6>
+                    <div style="max-height: 300px; overflow-y: auto;">
+                        ${sortedData.map((item, index) => `
+                            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee;">
+                                <span>${item.knowledge_point}</span>
+                                <span style="font-weight: bold; color: ${item.score >= 8 ? '#52c41a' : item.score >= 5 ? '#1890ff' : item.score >= 2.5 ? '#faad14' : '#ff4d4f'};">${item.score} 分</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // 显示推荐结果
+        function displayRecommendations() {
+            document.getElementById('recommendations').style.display = 'block';
+            document.getElementById('knowledgeGraphSection').style.display = 'block';
+            getRecommendations('review');
+        }
+
+        // 获取推荐
+        async function getRecommendations(mode) {
+            try {
+                const response = await fetch(`/api/get_recommendations?mode=${mode}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    const container = document.getElementById('recommendationResults');
+                    container.innerHTML = `
+                        <h6>${mode === 'review' ? '闯关模式 · 复习模块' : '闯关模式 · 学习模块'}题单:</h6>
+                        ${result.recommendations.map((rec, index) => `
+                            <div class="recommendation-item">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="mb-0">${rec.problem.title}</h6>
+                                    <div>
+                                        <span class="badge ${rec.problem.difficulty === '简单' ? 'bg-success' : rec.problem.difficulty === '中等' ? 'bg-warning' : 'bg-danger'} me-2">${rec.problem.difficulty || '中等'}</span>
+                                        <span class="badge ${rec.problem.source === 'PTA' ? 'bg-info' : 'bg-secondary'}">${rec.problem.source || 'LOCAL'}</span>
+                                    </div>
+                                </div>
+                                <p><strong>涉及知识点:</strong> ${rec.problem.predicted_knowledge_points.join(', ')}</p>
+                                ${(rec.problem.source === 'PTA' && /^https?:\/\//.test(rec.problem.url)) ? `<p><a href="${rec.problem.url}" target="_blank">前往PTA</a></p>` : ''}
+                            </div>
+                        `).join('')}
+                    `;
+                }
+            } catch (error) {
+                alert('获取推荐失败: ' + error.message);
+            }
+        }
+
+        // 删除PPT导出与截图函数
+
+        // 生成知识图谱
+        async function renderKnowledgeGraph() {
+            try {
+                const res = await fetch('/api/get_knowledge_graph');
+                const result = await res.json();
+                if (!result.success) {
+                    showAlert('知识图谱生成失败: ' + (result.error || '未知错误'), 'danger');
+                    return;
+                }
+                if (typeof echarts === 'undefined') {
+                    showAlert('ECharts 库未加载，无法绘制知识图谱', 'danger');
+                    return;
+                }
+                const container = document.getElementById('knowledgeGraph');
+                const chart = echarts.init(container);
+                
+                // 根据掌握度设置颜色和大小
+                const nodes = result.nodes.map(n => {
+                    let color;
+                    if (n.value >= 8) color = '#52c41a';
+                    else if (n.value >= 5) color = '#1890ff';
+                    else if (n.value >= 2.5) color = '#faad14';
+                    else color = '#ff4d4f';
+                    
+                    return {
+                        id: n.id,
+                        name: n.name,
+                        value: n.value,
+                        symbolSize: Math.max(20, 15 + n.value * 6),
+                        itemStyle: { color: color },
+                        category: n.category,
+                        practiced: n.practiced || false,
+                        details: {
+                            desc: n.desc || '',
+                            applications: n.applications || '',
+                            tips: n.tips || '',
+                            difficulty: n.difficulty || '未知',
+                            prerequisite: n.prerequisite || [],
+                            priority: n.priority || '低'
+                        }
+                    };
+                });
+                
+                // 处理链接，区分不同类型的边
+                const links = result.links.map(l => {
+                    const isLearningPath = l.dashed || false;
+                    return {
+                        source: l.source,
+                        target: l.target,
+                        lineStyle: {
+                            color: isLearningPath ? '#FA8C16' : '#1890ff',
+                            width: isLearningPath ? 2 : 1,
+                            type: isLearningPath ? 'dashed' : 'solid'
+                        }
+                    };
+                });
+                
+                const categories = [
+                    {name: '基础数据结构', itemStyle: {color: '#91cc75'}},
+                    {name: '搜索与遍历算法', itemStyle: {color: '#fac858'}},
+                    {name: '优化算法', itemStyle: {color: '#ee6666'}},
+                    {name: '动态规划相关', itemStyle: {color: '#73c0de'}},
+                    {name: '其他', itemStyle: {color: '#3ba272'}}
+                ];
+                
+                const option = {
+                    title: {
+                        text: '算法知识图谱',
+                        left: 'center',
+                        textStyle: { fontSize: 20, fontWeight: 'bold' }
+                    },
+                    tooltip: {
+                        formatter: function(params) {
+                            if (params.dataType === 'node' && params.data) {
+                                const d = params.data;
+                                const detail = d.details;
+                                return `
+                                    <div style="max-width: 300px;">
+                                        <h4>${d.name}</h4>
+                                        <p><strong>掌握度:</strong> ${d.value.toFixed(1)}/10 分</p>
+                                        <p><strong>难度:</strong> ${detail.difficulty}</p>
+                                        <p><strong>优先级:</strong> ${detail.priority}</p>
+                                        ${detail.desc ? `<p><strong>描述:</strong> ${detail.desc}</p>` : ''}
+                                        ${detail.applications ? `<p><strong>应用:</strong> ${detail.applications}</p>` : ''}
+                                        ${detail.tips ? `<p><strong>提示:</strong> ${detail.tips}</p>` : ''}
+                                        ${detail.prerequisite.length > 0 ? `<p><strong>前置知识:</strong> ${detail.prerequisite.join(', ')}</p>` : ''}
+                                        ${d.practiced ? '<span style="color: green;">✓ 已练习</span>' : '<span style="color: gray;">○ 未练习</span>'}
+                                    </div>
+                                `;
+                            }
+                            return '';
+                        }
+                    },
+                    legend: {
+                        data: categories.map(c => c.name),
+                        orient: 'vertical',
+                        left: 'left',
+                        top: 'middle'
+                    },
+                    series: [{
+                        type: 'graph',
+                        layout: 'force',
+                        roam: true,
+                        zoom: 1.2,
+                        draggable: true,
+                        data: nodes,
+                        links: links,
+                        categories: categories,
+                        label: { 
+                            show: true, 
+                            fontSize: 11,
+                            fontWeight: 'bold',
+                            position: 'right',
+                            formatter: '{b}'
+                        },
+                        emphasis: {
+                            focus: 'adjacency',
+                            lineStyle: {
+                                width: 5
+                            }
+                        },
+                        lineStyle: {
+                            opacity: 0.6,
+                            curveness: 0.3
+                        },
+                        force: { 
+                            repulsion: 300,
+                            gravity: 0.1,
+                            edgeLength: 150,
+                            layoutAnimation: true
+                        }
+                    }]
+                };
+                chart.setOption(option);
+                setTimeout(() => chart.resize(), 100);
+            } catch (e) {
+                console.error(e);
+                showAlert('知识图谱生成失败，请重试', 'danger');
+            }
+        }
+        
+        // 通用提示函数
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            // 插入到页面顶部
+            const container = document.querySelector('.container-fluid');
+            container.insertBefore(alertDiv, container.firstChild);
+            
+            // 3秒后自动消失
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 3000);
+        }
+        
+        // 代码质量分析
+        async function analyzeCodeQuality() {
+            const code = document.getElementById('submissionCode').value;
+            const title = document.getElementById('problemDescription').value || '代码质量分析';
+            
+            if (!code.trim()) {
+                showAlert('请先输入代码', 'warning');
+                return;
+            }
+            
+            // 显示加载状态
+            const button = event.target;
+            const originalText = button.textContent;
+            button.textContent = '分析中...';
+            button.disabled = true;
+            
+            try {
+                const response = await fetch('/api/analyze_code_quality', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({code: code, title: title})
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    displayCodeQualityAnalysis(result.analysis);
+                    showAlert('代码质量分析完成！', 'success');
+                } else {
+                    showAlert(`分析失败: ${result.error}`, 'danger');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('网络错误，请检查连接后重试', 'danger');
+            } finally {
+                // 恢复按钮状态
+                if (button) {
+                    button.textContent = originalText;
+                    button.disabled = false;
+                }
+            }
+        }
+        
+        // 显示代码质量分析结果
+        function displayCodeQualityAnalysis(analysis) {
+            const container = document.getElementById('recommendationResults');
+            
+            // 计算总分
+            const totalScore = (analysis.readability + analysis.efficiency + analysis.standard + analysis.error_handling + analysis.complexity) / 5;
+            const scoreColor = totalScore >= 8 ? 'success' : totalScore >= 6 ? 'warning' : 'danger';
+            
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6><i class="fas fa-chart-line"></i> 代码质量分析结果</h6>
+                        <span class="badge bg-${scoreColor} fs-6">总分: ${totalScore.toFixed(1)}/10</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-star"></i> 详细评分</h6>
+                                ${createScoreBar('可读性', analysis.readability)}
+                                ${createScoreBar('效率', analysis.efficiency)}
+                                ${createScoreBar('规范性', analysis.standard)}
+                                ${createScoreBar('错误处理', analysis.error_handling)}
+                                ${createScoreBar('复杂度', analysis.complexity)}
+                            </div>
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-lightbulb"></i> 改进建议</h6>
+                                <div class="suggestions-container" style="max-height: 300px; overflow-y: auto;">
+                                    ${analysis.suggestions.map((s, index) => `
+                                        <div class="alert alert-info py-2 mb-2">
+                                            <i class="fas fa-arrow-right me-2"></i>
+                                            <strong>建议 ${index + 1}:</strong> ${s}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <button class="btn btn-outline-primary btn-sm" onclick="exportAnalysis()">
+                                <i class="fas fa-download"></i> 导出分析报告
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 创建评分进度条
+        function createScoreBar(label, score) {
+            const percentage = (score / 10) * 100;
+            const color = score >= 8 ? 'success' : score >= 6 ? 'warning' : 'danger';
+            return `
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span><strong>${label}:</strong></span>
+                        <span>${score}/10</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-${color}" role="progressbar" 
+                             style="width: ${percentage}%" 
+                             aria-valuenow="${score}" aria-valuemin="0" aria-valuemax="10">
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 导出分析报告
+        function exportAnalysis() {
+            const analysisData = document.getElementById('recommendationResults').innerHTML;
+            const blob = new Blob([`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>代码质量分析报告</title>
+                    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+                    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+                </head>
+                <body>
+                    <div class="container mt-4">
+                        <h2>代码质量分析报告</h2>
+                        <p>生成时间: ${new Date().toLocaleString()}</p>
+                        ${analysisData}
+                    </div>
+                </body>
+                </html>
+            `], { type: 'text/html' });
+            
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `代码质量分析报告_${new Date().toISOString().slice(0, 10)}.html`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showAlert('分析报告已导出！', 'success');
+        }
+        
+        // 生成学习建议
+        async function generateLearningSuggestions(event) {
+            // 显示加载状态
+            let button = null;
+            let originalText = '';
+            if (event && event.target) {
+                button = event.target;
+                originalText = button.textContent;
+                button.textContent = '生成中...';
+                button.disabled = true;
+            }
+            
+            try {
+                const response = await fetch('/api/generate_learning_suggestions', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({weak_knowledge_points: []})
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    displayLearningSuggestions(result.suggestions);
+                    showAlert('学习建议生成完成！', 'success');
+                } else {
+                    showAlert(`生成失败: ${result.error}`, 'danger');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('网络错误，请检查连接后重试', 'danger');
+            } finally {
+                // 恢复按钮状态
+                if (button) {
+                    button.textContent = originalText;
+                    button.disabled = false;
+                }
+            }
+        }
+        
+        // 显示学习建议
+        function displayLearningSuggestions(suggestions) {
+            const container = document.getElementById('recommendationResults');
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6><i class="fas fa-graduation-cap"></i> AI个性化学习建议</h6>
+                        <span class="badge bg-info">智能推荐</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-lightbulb"></i> 学习建议</h6>
+                            <div class="suggestions-content" style="line-height: 1.6;">
+                                ${suggestions.split('\n').map(s => s.trim()).filter(s => s).map(s => 
+                                    `<p class="mb-2"><i class="fas fa-arrow-right me-2 text-primary"></i>${s}</p>`
+                                ).join('')}
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <button class="btn btn-outline-primary btn-sm" onclick="exportLearningSuggestions()">
+                                <i class="fas fa-download"></i> 导出学习建议
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 导出学习建议
+        function exportLearningSuggestions() {
+            const suggestionsData = document.getElementById('recommendationResults').innerHTML;
+            const blob = new Blob([`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>AI学习建议报告</title>
+                    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+                    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+                </head>
+                <body>
+                    <div class="container mt-4">
+                        <h2>AI个性化学习建议</h2>
+                        <p>生成时间: ${new Date().toLocaleString()}</p>
+                        ${suggestionsData}
+                    </div>
+                </body>
+                </html>
+            `], { type: 'text/html' });
+            
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `AI学习建议_${new Date().toISOString().slice(0, 10)}.html`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showAlert('学习建议已导出！', 'success');
+        }
+        
+        // 生成学习路径
+        async function generateLearningPath() {
+            // 创建模态对话框
+            const modalHtml = `
+                <div class="modal fade" id="learningGoalsModal" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title"><i class="fas fa-route"></i> 设置学习目标</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="mb-3">
+                                    <label class="form-label">学习目标（每行一个目标）:</label>
+                                    <textarea class="form-control" id="learningGoalsInput" rows="4" 
+                                              placeholder="例如：&#10;掌握算法基础&#10;提高编程能力&#10;学习数据结构">掌握算法基础
+提高编程能力
+学习数据结构</textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">当前水平:</label>
+                                    <select class="form-select" id="currentLevel">
+                                        <option value="beginner">初学者</option>
+                                        <option value="intermediate" selected>中级</option>
+                                        <option value="advanced">高级</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                                <button type="button" class="btn btn-primary" onclick="generateLearningPathWithGoals()">生成学习路径</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 移除已存在的模态框
+            const existingModal = document.getElementById('learningGoalsModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+            
+            // 添加模态框到页面
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            // 显示模态框
+            const modal = new bootstrap.Modal(document.getElementById('learningGoalsModal'));
+            modal.show();
+        }
+        
+        // 使用目标生成学习路径
+        async function generateLearningPathWithGoals() {
+            const learningGoals = document.getElementById('learningGoalsInput').value;
+            const currentLevel = document.getElementById('currentLevel').value;
+            
+            if (!learningGoals.trim()) {
+                showAlert('请输入学习目标', 'warning');
+                return;
+            }
+            
+            // 关闭模态框
+            const modal = bootstrap.Modal.getInstance(document.getElementById('learningGoalsModal'));
+            modal.hide();
+            
+            // 显示加载状态
+            const button = event.target;
+            const originalText = button.textContent;
+            button.textContent = '生成中...';
+            button.disabled = true;
+            
+            try {
+                const goals = learningGoals.split('\n').map(g => g.trim()).filter(g => g);
+                const response = await fetch('/api/generate_learning_path', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        learning_goals: goals,
+                        current_level: currentLevel
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    displayLearningPath(result.learning_path);
+                    showAlert('学习路径生成完成！', 'success');
+                } else {
+                    showAlert(`生成失败: ${result.error}`, 'danger');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('网络错误，请检查连接后重试', 'danger');
+            } finally {
+                // 恢复按钮状态
+                if (button) {
+                    button.textContent = originalText;
+                    button.disabled = false;
+                }
+            }
+        }
+        
+        // 显示学习路径
+        function displayLearningPath(learningPath) {
+            const container = document.getElementById('recommendationResults');
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6><i class="fas fa-route"></i> AI个性化学习路径</h6>
+                        <span class="badge bg-success">${learningPath.length} 个阶段</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="timeline">
+                            ${learningPath.map((stage, index) => `
+                                <div class="timeline-item mb-4">
+                                    <div class="timeline-marker bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" 
+                                         style="width: 40px; height: 40px; font-weight: bold;">
+                                        ${index + 1}
+                                    </div>
+                                    <div class="timeline-content">
+                                        <div class="card">
+                                            <div class="card-header bg-light">
+                                                <h6 class="mb-0"><i class="fas fa-flag"></i> 阶段 ${index + 1}: ${stage.stage}</h6>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <p><strong><i class="fas fa-book"></i> 学习内容:</strong><br>${stage.content}</p>
+                                                        <p><strong><i class="fas fa-dumbbell"></i> 练习类型:</strong><br>${stage.practice}</p>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <p><strong><i class="fas fa-clock"></i> 预期时间:</strong><br>${stage.time}</p>
+                                                        <p><strong><i class="fas fa-target"></i> 学习重点:</strong><br>${stage.focus}</p>
+                                                    </div>
+                                                </div>
+                                                <div class="mt-2">
+                                                    <span class="badge bg-info">阶段 ${index + 1}</span>
+                                                    <span class="badge bg-secondary">${stage.time}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="mt-3">
+                            <button class="btn btn-outline-primary btn-sm" onclick="exportLearningPath()">
+                                <i class="fas fa-download"></i> 导出学习路径
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <style>
+                    .timeline {
+                        position: relative;
+                        padding-left: 30px;
+                    }
+                    .timeline-item {
+                        position: relative;
+                        padding-left: 50px;
+                    }
+                    .timeline-marker {
+                        position: absolute;
+                        left: -20px;
+                        top: 0;
+                        z-index: 2;
+                    }
+                    .timeline-item:not(:last-child)::before {
+                        content: '';
+                        position: absolute;
+                        left: -10px;
+                        top: 40px;
+                        width: 2px;
+                        height: calc(100% + 20px);
+                        background: #dee2e6;
+                    }
+                </style>
+            `;
+        }
+        
+        // 导出学习路径
+        function exportLearningPath() {
+            const learningPathData = document.getElementById('recommendationResults').innerHTML;
+            const blob = new Blob([`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>AI个性化学习路径</title>
+                    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+                    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+                </head>
+                <body>
+                    <div class="container mt-4">
+                        <h2>AI个性化学习路径</h2>
+                        <p>生成时间: ${new Date().toLocaleString()}</p>
+                        ${learningPathData}
+                    </div>
+                </body>
+                </html>
+            `], { type: 'text/html' });
+            
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `AI学习路径_${new Date().toISOString().slice(0, 10)}.html`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showAlert('学习路径已导出！', 'success');
+        }
+        
+        // 题目难度评估
+        async function assessProblemDifficulty(event) {
+            const code = document.getElementById('submissionCode').value;
+            const title = document.getElementById('problemDescription').value || '题目难度评估';
+            
+            if (!code.trim()) {
+                showAlert('请先输入代码', 'warning');
+                return;
+            }
+            
+            // 显示加载状态
+            let button = null;
+            let originalText = '';
+            if (event && event.target) {
+                button = event.target;
+                originalText = button.textContent;
+                button.textContent = '评估中...';
+                button.disabled = true;
+            }
+            
+            try {
+                const response = await fetch('/api/assess_problem_difficulty', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({code: code, title: title, description: title})
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    displayProblemDifficulty(result.assessment);
+                    showAlert('题目难度评估完成！', 'success');
+                } else {
+                    showAlert(`评估失败: ${result.error}`, 'danger');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('网络错误，请检查连接后重试', 'danger');
+            } finally {
+                // 恢复按钮状态
+                if (button) {
+                    button.textContent = originalText;
+                    button.disabled = false;
+                }
+            }
+        }
+        
+        // 显示题目难度评估结果
+        function displayProblemDifficulty(assessment) {
+            const container = document.getElementById('recommendationResults');
+            
+            // 计算总体难度
+            const totalDifficulty = (assessment.algorithm_complexity + assessment.implementation_difficulty + assessment.thinking_difficulty) / 3;
+            const difficultyColor = totalDifficulty >= 8 ? 'danger' : totalDifficulty >= 6 ? 'warning' : 'success';
+            const difficultyText = totalDifficulty >= 8 ? '困难' : totalDifficulty >= 6 ? '中等' : '简单';
+            
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6><i class="fas fa-chart-bar"></i> 题目难度评估结果</h6>
+                        <span class="badge bg-${difficultyColor} fs-6">${difficultyText} (${totalDifficulty.toFixed(1)}/10)</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-cogs"></i> 难度维度</h6>
+                                ${createDifficultyBar('算法复杂度', assessment.algorithm_complexity)}
+                                ${createDifficultyBar('实现难度', assessment.implementation_difficulty)}
+                                ${createDifficultyBar('思维难度', assessment.thinking_difficulty)}
+                                ${createDifficultyBar('整体难度', assessment.overall_level)}
+                            </div>
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-users"></i> 目标受众</h6>
+                                <div class="alert alert-info">
+                                    <i class="fas fa-user-graduate"></i>
+                                    <strong>适合人群:</strong> ${assessment.target_audience}
+                                </div>
+                                
+                                <h6 class="mt-3"><i class="fas fa-lightbulb"></i> 学习建议</h6>
+                                <div class="suggestions-container" style="max-height: 200px; overflow-y: auto;">
+                                    ${assessment.suggestions.map((s, index) => `
+                                        <div class="alert alert-warning py-2 mb-2">
+                                            <i class="fas fa-arrow-right me-2"></i>
+                                            <strong>建议 ${index + 1}:</strong> ${s}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <button class="btn btn-outline-primary btn-sm" onclick="exportDifficultyAssessment()">
+                                <i class="fas fa-download"></i> 导出难度评估报告
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 创建难度评估进度条
+        function createDifficultyBar(label, score) {
+            const percentage = (score / 10) * 100;
+            const color = score >= 8 ? 'danger' : score >= 6 ? 'warning' : 'success';
+            return `
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span><strong>${label}:</strong></span>
+                        <span>${score}/10</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-${color}" role="progressbar" 
+                             style="width: ${percentage}%" 
+                             aria-valuenow="${score}" aria-valuemin="0" aria-valuemax="10">
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 导出难度评估报告
+        function exportDifficultyAssessment() {
+            const assessmentData = document.getElementById('recommendationResults').innerHTML;
+            const blob = new Blob([`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>题目难度评估报告</title>
+                    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+                    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+                </head>
+                <body>
+                    <div class="container mt-4">
+                        <h2>题目难度评估报告</h2>
+                        <p>生成时间: ${new Date().toLocaleString()}</p>
+                        ${assessmentData}
+                    </div>
+                </body>
+                </html>
+            `], { type: 'text/html' });
+            
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `题目难度评估报告_${new Date().toISOString().slice(0, 10)}.html`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showAlert('难度评估报告已导出！', 'success');
+        }
+
+        // 一键测试所有AI功能
+        async function runAllAIFeatures(event) {
+            const code = document.getElementById('submissionCode').value;
+            const title = document.getElementById('problemDescription').value || 'AI功能测试';
+            
+            if (!code.trim()) {
+                showAlert('请先输入代码进行测试', 'warning');
+                return;
+            }
+            
+            // 条件按钮状态处理
+            let button = null;
+            let originalText = '';
+            if (event && event.target) {
+                button = event.target;
+                originalText = button.textContent;
+                button.textContent = '测试中...';
+                button.disabled = true;
+            }
+            
+            const results = [];
+            const features = [
+                { name: '代码质量分析', func: () => analyzeCodeQuality() },
+                { name: '学习建议', func: () => generateLearningSuggestions() },
+                { name: '题目难度评估', func: () => assessProblemDifficulty() }
+            ];
+            
+            try {
+                showAlert('开始测试所有AI功能...', 'info');
+                
+                for (const feature of features) {
+                    try {
+                        showAlert(`正在测试: ${feature.name}`, 'info');
+                        await feature.func();
+                        results.push({ name: feature.name, status: 'success' });
+                        await new Promise(resolve => setTimeout(resolve, 1000)); // 等待1秒
+                    } catch (error) {
+                        console.error(`${feature.name} 测试失败:`, error);
+                        results.push({ name: feature.name, status: 'error', error: error.message });
+                    }
+                }
+                
+                // 显示测试结果
+                const successCount = results.filter(r => r.status === 'success').length;
+                const totalCount = results.length;
+                
+                showAlert(`测试完成！成功: ${successCount}/${totalCount}`, 
+                    successCount === totalCount ? 'success' : 'warning');
+                
+                // 显示详细结果
+                displayTestResults(results);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('测试过程中出现错误', 'danger');
+            } finally {
+                if (button) {
+                    button.textContent = originalText;
+                    button.disabled = false;
+                }
+            }
+        }
+        
+        // 显示测试结果
+        function displayTestResults(results) {
+            const container = document.getElementById('recommendationResults');
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6><i class="fas fa-vial"></i> AI功能测试结果</h6>
+                        <span class="badge bg-primary">${results.length} 个功能</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            ${results.map(result => `
+                                <div class="col-md-4 mb-3">
+                                    <div class="card ${result.status === 'success' ? 'border-success' : 'border-danger'}">
+                                        <div class="card-body text-center">
+                                            <i class="fas ${result.status === 'success' ? 'fa-check-circle text-success' : 'fa-times-circle text-danger'} fa-2x mb-2"></i>
+                                            <h6>${result.name}</h6>
+                                            <span class="badge ${result.status === 'success' ? 'bg-success' : 'bg-danger'}">
+                                                ${result.status === 'success' ? '成功' : '失败'}
+                                            </span>
+                                            ${result.error ? `<small class="text-muted d-block mt-1">${result.error}</small>` : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="mt-3 text-center">
+                            <button class="btn btn-outline-primary" onclick="location.reload()">
+                                <i class="fas fa-refresh"></i> 重新测试
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('教育大模型应用演示系统已加载');
+            
+            // 添加键盘快捷键
+            document.addEventListener('keydown', function(e) {
+                // Ctrl+Enter 快速测试所有功能
+                if (e.ctrlKey && e.key === 'Enter') {
+                    e.preventDefault();
+                    runAllAIFeatures();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+pip-wheel-metadata/
+
+# Virtual environments
+venv/
+ENV/
+.env
+.venv/
+
+# Editor / IDE
+.vscode/
+*.sublime-project
+*.sublime-workspace
+.idea/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs and databases
+*.log
+*.sqlite3
+*.db
+
+# Python caches
+# Already covered above but keep explicit
+__pycache__/
+*.py[cod]
+
+# Project specific
+sample_data.json
+data/
+
+# Templates (keep tracked if you edit them). If you want to ignore generated templates, uncomment:
+# templates/generated/
+
+# Large files and media (video/audio/images/archives/models)
+# -- exclude common video formats
+*.mp4
+*.mkv
+*.mov
+*.avi
+*.flv
+*.wmv
+*.webm
+*.mpeg
+*.mpg
+*.3gp
+
+# audio
+*.mp3
+*.wav
+*.aac
+*.ogg
+
+# images (optional large images)
+*.psd
+*.ai
+
+# archives and large binaries
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+*.iso
+
+# model/checkpoint files
+*.pt
+*.pth
+*.ckpt
+*.h5
+*.onnx
+
+# Other
+node_modules/
+
+# NOTE: GitHub/Git servers often reject files >100MB. For files that must be stored, use Git LFS.
+# To track large files with Git LFS, add a `.gitattributes` and run `git lfs track "*.mp4"` etc.
